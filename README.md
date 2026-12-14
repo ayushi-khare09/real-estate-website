@@ -81,7 +81,7 @@ Open `real-estate-website.html`, find the `CONFIG` block at the top of the `<scr
 |---|---|---|---|
 | `SUPABASE_URL` | Public | supabase.com → your project → Project Settings → API ("Project URL") | Safe in browser with RLS on |
 | `SUPABASE_PUBLISHABLE_KEY` | Public (publishable/anon) | Same page ("publishable key" / anon key) | **Never** paste the `service_role` secret key here — it bypasses RLS |
-| Map (Leaflet/OSM) | Public, no key | unpkg Leaflet 1.9.4 CDN + `tile.openstreetmap.org` tiles with © OpenStreetMap contributors attribution | No Google Maps dependency. Public OSM tiles/Nominatim are low-volume only — use your own tile cache/server at production scale |
+| Map (Leaflet/OSM) | Public, no key | unpkg Leaflet 1.9.4 CDN + tiles from `CONFIG.OSM_TILE_URL` (default `tile.openstreetmap.org`) with © OpenStreetMap contributors attribution via `CONFIG.OSM_TILE_ATTRIBUTION` | No Google Maps dependency, no API key/secret. One Leaflet map + tile layer is reused across filter changes (only markers update). Public OSM tiles/Nominatim are low-volume only — point `OSM_TILE_URL` at a compliant hosted provider or your own tile server at production scale, and serve the page over HTTP(S) so browsers send a valid Referer |
 | `IMAGE_API_KEY` | Public | Not needed — curated Unsplash CDN URLs are built in | Kept for future Unsplash-API use |
 | `EMAIL_SERVICE_PUBLIC_KEY` / `EMAIL_SERVICE_TEMPLATE_ID` | Public | e.g. EmailJS dashboard | Optional; enquiry emails are not sent in demo mode |
 

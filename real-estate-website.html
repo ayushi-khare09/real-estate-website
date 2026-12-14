@@ -970,6 +970,8 @@ footer.site{background:var(--navy);color:#a9bccb;padding:70px 0 0;margin-top:0}
      (RLS must protect data). NEVER put service-role/secret keys here.
      Get them: supabase.com -> Project Settings -> API.
    MAPS            : Leaflet + OpenStreetMap tiles, no API key needed.
+     OSM_TILE_URL below is the (only) tile source; point it at a compliant
+     hosted OSM tile provider later without touching the map code.
      Markers use a property's stored lat/lng when present, otherwise a
      cached Nominatim geocode of its existing address (never invented).
    IMAGE_API_KEY: optional. Curated Unsplash CDN URLs are used by
@@ -979,6 +981,8 @@ footer.site{background:var(--navy);color:#a9bccb;padding:70px 0 0;margin-top:0}
 const CONFIG = {
   SUPABASE_URL: "https://ndahgzefgyspnbkszygi.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_7FraJbhqEbPqijp-9H_3WA_tp8-FXf9",
+  OSM_TILE_URL: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  OSM_TILE_ATTRIBUTION: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
   IMAGE_API_KEY: "",
   EMAIL_SERVICE_PUBLIC_KEY: "",
   EMAIL_SERVICE_TEMPLATE_ID: ""
@@ -1272,48 +1276,75 @@ function hmMapFallbackHTML(props){
 function hmMapContainerHTML(id){
   return `<div id="${id}" class="hm-leaflet-map" role="application" aria-label="Interactive map of property locations"></div><p class="map-note">Pins show property locations from the listings. Select a pin for photo, price and details. <span style="color:var(--muted2)">© OpenStreetMap contributors</span></p>`;
 }
+const hmMapStores = new Map(); /* containerId -> {map, layer, el, w, h}; one map + tile layer per container, reused across filter updates */
 function hmDestroyMap(containerId){
   hmMapGen.set(containerId,(hmMapGen.get(containerId)||0)+1);
-  const m = hmMapInstances.get(containerId);
-  if(m){ try{ m.remove(); }catch(e){} hmMapInstances.delete(containerId); }
+  const st = hmMapStores.get(containerId);
+  if(st){ try{ st.map.remove(); }catch(e){} hmMapStores.delete(containerId); }
+  hmMapInstances.delete(containerId);
 }
-async function initPropertyMap(containerId, props, opts){
-  opts = opts||{};
-  const el = document.getElementById(containerId);
-  if(!el || !props || !props.length) return;
-  const gen = (hmMapGen.get(containerId)||0)+1; hmMapGen.set(containerId,gen);
-  const stale = ()=> hmMapGen.get(containerId)!==gen || !document.contains(el);
-  hmDestroyMap(containerId); hmMapGen.set(containerId,gen);
-  if(typeof window==="undefined" || !window.L){ el.innerHTML = hmMapFallbackHTML(props); return; }
-  let map;
-  try{ map = L.map(el,{scrollWheelZoom:true,touchZoom:true,dragging:true}); }
-  catch(e){ el.innerHTML = hmMapFallbackHTML(props); return; }
-  hmMapInstances.set(containerId,map);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(map);
+function hmEnsureMap(containerId, el, firstCoords, opts){
+  const existing = hmMapStores.get(containerId);
+  if(existing && existing.el===el){
+    const w=el.clientWidth||0, h=el.clientHeight||0;
+    if(w&&h&&(w!==existing.w||h!==existing.h)){ existing.w=w; existing.h=h; try{ existing.map.invalidateSize(); }catch(e){} }
+    return {store:existing, created:false};
+  }
+  if(existing){ try{ existing.map.remove(); }catch(e){} hmMapStores.delete(containerId); hmMapInstances.delete(containerId); }
+  el.innerHTML=""; el.className="hm-leaflet-map";
+  const map = L.map(el,{center:firstCoords, zoom:(opts&&opts.single)?14:12, scrollWheelZoom:true, touchZoom:true, dragging:true});
+  const layer = L.layerGroup().addTo(map);
+  const store={map, layer, el, w:el.clientWidth||0, h:el.clientHeight||0};
+  hmMapStores.set(containerId,store); hmMapInstances.set(containerId,map);
   map.on("popupopen", e=>{
     const popEl = e.popup.getElement(); if(!popEl) return;
     popEl.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openProperty(b.getAttribute("data-open"))));
   });
-  const bounds=[]; let placed=0;
-  for(const p of props){
+  return {store, created:true};
+}
+function hmAddTileLayer(st){
+  const url = CONFIG.OSM_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const attribution = CONFIG.OSM_TILE_ATTRIBUTION || '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+  L.tileLayer(url,{maxZoom:19, attribution, updateWhenIdle:true}).addTo(st.map);
+}
+async function initPropertyMap(containerId, props, opts){
+  opts = opts||{};
+  const el = document.getElementById(containerId);
+  if(!el) return;
+  const gen = (hmMapGen.get(containerId)||0)+1; hmMapGen.set(containerId,gen);
+  const stale = ()=> hmMapGen.get(containerId)!==gen || !document.contains(el);
+  const list = props||[];
+  /* Resolve every coordinate BEFORE creating or touching the map, so the
+     first (and only) positioning happens once, at the correct viewport. */
+  const resolved=[];
+  for(const p of list){
     const coords = await hmResolveCoords(p);
-    if(stale()){ try{ map.remove(); }catch(e){} if(hmMapInstances.get(containerId)===map) hmMapInstances.delete(containerId); return; }
-    if(!coords) continue;
-    L.marker(coords,{icon:hmPinIcon(),title:p.title,keyboard:true}).addTo(map)
-      .bindPopup(hmPopupHTML(p, !hmStoredCoords(p)),{maxWidth:252,closeButton:true});
-    bounds.push(coords); placed++;
-    if(placed===1) map.setView(coords, opts.single?14:12);
+    if(stale()) return;
+    if(coords) resolved.push({p, coords, approx:!hmStoredCoords(p)});
   }
   if(stale()) return;
-  if(!placed){
-    try{ map.remove(); }catch(e){}
-    hmMapInstances.delete(containerId);
-    el.innerHTML = hmMapFallbackHTML(props);
+  const existing = hmMapStores.get(containerId);
+  const reusable = existing && existing.el===el;
+  if(!resolved.length){
+    if(reusable){ existing.layer.clearLayers(); return; }
+    if(existing){ try{ existing.map.remove(); }catch(e){} hmMapStores.delete(containerId); hmMapInstances.delete(containerId); }
+    el.innerHTML = hmMapFallbackHTML(list);
     return;
   }
-  if(bounds.length>1) map.fitBounds(bounds,{padding:[28,28],maxZoom:opts.single?15:14});
-  else map.setView(bounds[0], opts.single?14:12);
-  setTimeout(()=>{ try{ map.invalidateSize(); }catch(e){} },60);
+  if(typeof window==="undefined" || !window.L){ el.innerHTML = hmMapFallbackHTML(list); return; }
+  const {store:st, created} = hmEnsureMap(containerId, el, resolved[0].coords, opts);
+  if(stale()) return;
+  st.layer.clearLayers();
+  for(const r of resolved){
+    L.marker(r.coords,{icon:hmPinIcon(),title:r.p.title,keyboard:true}).addTo(st.layer)
+      .bindPopup(hmPopupHTML(r.p, r.approx),{maxWidth:252,closeButton:true});
+  }
+  if(created){
+    if(resolved.length>1 && !opts.single)
+      st.map.fitBounds(resolved.map(r=>r.coords),{padding:[28,28],maxZoom:14,animate:false});
+    hmAddTileLayer(st); /* tiles load once, at the final viewport */
+  }
+  /* Reused map: viewport, tile layer and attribution untouched — only markers changed. */
 }
 function hmInitWhenVisible(containerId, props, opts){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -1391,10 +1422,18 @@ function renderListings(){
     : `No properties match your filters`;
   const body = $("#listingsBody");
   const cards = visible.map(cardHTML).join("");
+  /* Keep the live Leaflet container element across re-renders so the same
+     map + tile layer instance is reused; only markers are updated. */
+  const preservedMapEl = (state.view==="map"&&filtered.length) ? document.getElementById("hmMapListings") : null;
+  if(state.view!=="map"||!filtered.length) hmDestroyMap("hmMapListings");
   if(!filtered.length){
     body.innerHTML = `<div class="${state.view==="list"?"prop-list":""}">${emptyHTML("No homes match this exact combination. Try a higher budget, a nearby city, or reset filters to explore everything.")}</div>`;
   } else if(state.view==="map"){
     body.innerHTML = `<div class="split-view"><div class="map-box">${hmMapContainerHTML("hmMapListings")}</div><div><div class="prop-grid" style="grid-template-columns:1fr">${cards}</div></div></div>`;
+    if(preservedMapEl){
+      const host=body.querySelector(".map-box"), fresh=document.getElementById("hmMapListings");
+      if(host&&fresh) host.replaceChild(preservedMapEl,fresh);
+    }
   } else {
     body.innerHTML = `<div class="${state.view==="list"?"prop-list":""}"><div class="prop-grid">${cards}</div></div>`;
   }
@@ -1509,6 +1548,7 @@ function openDetail(id){
   const p = getProperty(id);
   if(!p){ toast("That property is no longer available.","error"); navigate("listings"); return; }
   detailState = { p, idx:0 };
+  hmDestroyMap("hmMapDetail"); /* detail renders a fresh container per property */
   const similar = getAllProperties().filter(x=>x.id!==p.id && (x.city===p.city || x.type===p.type)).slice(0,3);
   const agent = p.agent || agentFor(Number(p.id)||0);
   const perSqft = p.listing==="buy" && p.area ? `<p style="color:var(--muted);font-size:13.5px;margin-top:2px">₹${Math.round(p.price/p.area).toLocaleString("en-IN")} per sq.ft. · EMI from ₹${Math.round(p.price*0.0075).toLocaleString("en-IN")}/mo*</p>` : "";
