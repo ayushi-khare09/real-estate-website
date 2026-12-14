@@ -68,7 +68,7 @@ stored locally with SHA-256-hashed passwords.
 | Browse/search/details/wishlist | Bundled 26 listings + localStorage | **Published `properties` rows replace demo data** (guarded loader falls back to demo data on any error) |
 | Enquiries, appointments, submissions | Stored in `localStorage` ("hm_enquiries" etc.) | Inserted into Supabase tables (`inquiries`, `appointments`, `property_submissions`) via RLS-protected REST |
 | Sign-up/login/logout/reset | Local demo accounts, SHA-256 hashed, clearly labelled in the auth modal | Real Supabase Auth (email confirmation, secure reset emails) |
-| Admin panel | Role check on the local demo user | Gate your admin by `profiles.role='admin'` + the RLS policies in `database-schema.sql` |
+| Admin panel | Demo-admin sign-in (local only, clearly labelled) | Header **Admin** link / `#admin`; sign-in verified server-side via `profiles.role='admin'` + RLS (`admin-migration.sql`) |
 | Map | Leaflet + OpenStreetMap tiles, interactive pins with photo/price popups (no API key). Pins use stored `lat`/`lng` when present, otherwise a cached Nominatim geocode of the listed address — no invented coordinates | Same; optionally store verified `properties.lat`/`lng` for exact pins |
 | Photos | 47 curated Unsplash CDN photos (all verified loading) | Supabase Storage bucket `property-images` (optional) |
 
@@ -88,6 +88,40 @@ Open `real-estate-website.html`, find the `CONFIG` block at the top of the `<scr
 **Security rules followed:** no secret keys in the file, no plain-text passwords,
 RLS policies for every table, admin rights decided by database role (not hidden UI),
 owner submissions require approval before publishing.
+
+## Administrator Dashboard
+
+**Where it is:** header **Admin** link (desktop nav, mobile menu, and footer) or directly at `#admin`.
+The section always existed, but the desktop header had no Admin link (only the mobile menu and
+footer did), and it only operated on local demo data — it is now fully wired to Supabase.
+
+**Security model:** there are no hardcoded production admin credentials. In production mode the
+Admin gate signs in through Supabase Auth and then verifies `profiles.role = 'admin'` on the
+server (RLS `is_admin()`); changing browser local storage grants nothing. A trigger
+(`prevent_role_self_escalation`, in `admin-migration.sql` / `database-schema.sql`) stops users
+from promoting themselves. The old demo-admin credentials work **only** when no Supabase keys
+are configured (demo mode, labelled on the gate).
+
+**Screens:** Overview (live counts: properties, approved/published, pending + rejected
+submissions, users, enquiries incl. pending, appointments) · Properties (search/status filter,
+add/edit with status, address and image URLs, feature toggle, publish/draft, delete with
+confirmation) · Property Approvals (owner, location, price, type, date, images; Approve publishes
+to `properties`, Reject keeps it unpublished) · Users (search/role filter, submission counts,
+promote/demote role) · Enquiries (search/status filter; New → In Progress → Resolved) ·
+Appointments (status + date filters; Pending/Approved/Rejected). The sidebar collapses to a
+horizontal scroll strip on mobile. To suspend an auth account, use Supabase Dashboard →
+Authentication → Users → Ban user (no password data is ever shown in the dashboard).
+
+**Required one-time setup:** run **`admin-migration.sql`** in Supabase Dashboard → SQL Editor
+(adds enquiry/appointment `status` columns, admin update policies, the anti-self-promotion
+trigger, and richer submission fields). Fresh installs get the same via `database-schema.sql`.
+
+**Create the first administrator:**
+1. On the website, **Sign Up** with the email you want to make admin (and confirm your email if enabled).
+2. In Supabase Dashboard → SQL Editor, run:
+   `update public.profiles set role = 'admin' where email = 'you@example.com';`
+3. Sign in via the header **Admin** link with that account. Further admins can be promoted from
+   Dashboard → Users → **Make Admin** (admins only, enforced by RLS).
 
 ### Supabase setup (5 minutes)
 

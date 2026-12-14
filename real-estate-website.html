@@ -37,7 +37,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:var(--sans);color:var(--ink);background:var(--ivory);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{font-family:var(--sans);color:var(--ink);background:var(--ivory);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer}
@@ -79,20 +79,25 @@ svg.ic.fill{fill:currentColor;stroke:none}
 .topbar a{color:#e8cfa0;font-weight:600}
 .topbar .tb-right{display:flex;gap:22px;align-items:center}
 header.site{position:sticky;top:0;z-index:200;background:rgba(255,253,249,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 4px 24px rgba(14,27,41,.05)}
-.nav-in{display:flex;align-items:center;gap:28px;height:var(--header-h)}
+.nav-in{display:flex;align-items:center;gap:28px;height:var(--header-h);min-width:0}
 .logo{display:flex;align-items:center;gap:12px;flex:none}
 .logo-mark{width:46px;height:46px;border-radius:12px;background:var(--navy);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:21px;color:var(--gold2);border:1px solid rgba(198,161,91,.5);position:relative}
 .logo-mark::after{content:"";position:absolute;inset:4px;border:1px solid rgba(198,161,91,.35);border-radius:8px}
 .logo-text{line-height:1.05}
 .logo-text b{font-family:var(--serif);font-size:20px;letter-spacing:.06em;color:var(--navy);display:block}
 .logo-text span{font-size:10px;letter-spacing:.34em;color:var(--gold-dark);font-weight:700}
-nav.main{display:flex;gap:4px;margin-left:auto}
-nav.main a{padding:9px 13px;font-size:14.5px;font-weight:600;color:#33465c;border-radius:9px;position:relative;white-space:nowrap}
+nav.main{display:flex;gap:4px;margin-left:auto;flex-wrap:nowrap;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding:4px 2px}
+nav.main::-webkit-scrollbar{display:none}
+nav.main a{padding:9px 13px;font-size:14.5px;font-weight:600;color:#33465c;border-radius:9px;position:relative;white-space:nowrap;flex:0 0 auto}
 nav.main a:hover{color:var(--navy);background:var(--gold-soft)}
 nav.main a.active{color:var(--gold-dark)}
 nav.main a.active::after{content:"";position:absolute;left:13px;right:13px;bottom:2px;height:2.5px;background:var(--gold);border-radius:3px}
 .saved-count{background:var(--gold);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:1px 7px;margin-left:5px;display:none}
-.nav-actions{display:flex;gap:10px;align-items:center;flex:none}
+.nav-actions{display:flex;gap:10px;align-items:center;flex:none;min-width:0}
+.nav-scroll-btn{display:none;width:36px;height:36px;flex:0 0 auto;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);align-items:center;justify-content:center;cursor:pointer;padding:0}
+.nav-scroll-btn.show{display:grid}
+.nav-scroll-btn:hover{background:var(--gold-soft)}
+.nav-scroll-btn svg{width:18px;height:18px}
 .user-chip{display:flex;align-items:center;gap:9px;background:var(--gold-soft);border:1px solid var(--line);padding:6px 12px 6px 6px;border-radius:30px;font-size:13.5px;font-weight:600;color:var(--navy)}
 .avatar{width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--gold2);display:grid;place-items:center;font-size:12px;font-weight:700}
 .hamburger{display:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;align-items:center;justify-content:center}
@@ -412,6 +417,33 @@ nav.main a.active::after{content:"";position:absolute;left:13px;right:13px;botto
 .table-actions button.gold-b{color:var(--gold-dark);border-color:#e6d5ae}
 .admin-gate{max-width:480px;margin:50px auto;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:38px;text-align:center}
 .admin-gate .lock{width:70px;height:70px;border-radius:50%;background:var(--gold-soft);display:grid;place-items:center;margin:0 auto 18px;color:var(--gold-dark)}
+.admin-shell{display:grid;grid-template-columns:232px minmax(0,1fr);gap:22px;align-items:start}
+.admin-side{position:sticky;top:calc(var(--header-h) + 18px);background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:6px}
+.admin-side button{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:11px;border:1.5px solid transparent;background:transparent;font-weight:600;font-size:14px;color:var(--muted);text-align:left;cursor:pointer;white-space:nowrap}
+.admin-side button:hover{background:var(--gold-soft);color:var(--navy)}
+.admin-side button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.admin-side .side-count{font-size:11.5px;font-weight:700;background:var(--grey-bg);color:var(--muted);border-radius:20px;padding:2px 9px}
+.admin-side button.active .side-count{background:var(--gold);color:#fff}
+.admin-main{min-width:0}
+.admin-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.admin-tools .admin-search{flex:1;min-width:180px;padding:11px 14px;border:1.5px solid var(--line2);border-radius:11px;background:#fff;font:inherit;font-size:14px}
+.admin-tools select,.admin-tools input[type="date"]{padding:11px 12px;border:1.5px solid var(--line2);border-radius:11px;background:#fff;font:inherit;font-size:14px;color:var(--ink)}
+.admin-tools select:focus,.admin-tools .admin-search:focus,.admin-tools input[type="date"]:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(185,151,91,.16)}
+.admin-loading,.admin-error{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:44px 28px;text-align:center;color:var(--muted)}
+.admin-error h3{color:var(--red);margin-bottom:8px}
+.admin-mode-note{font-size:12.5px;color:var(--muted);margin-top:14px}
+.status-pill.new{background:var(--amber-bg);color:var(--amber)}
+.status-pill.in_progress{background:#e3ecf7;color:var(--navy3)}
+.status-pill.resolved,.status-pill.published{background:var(--green-bg);color:var(--green)}
+.status-pill.draft{background:var(--grey-bg);color:var(--muted)}
+.status-pill.cancelled{background:var(--red-bg);color:var(--red)}
+.table-actions select{padding:7px 8px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-size:12.5px;font-weight:600;color:var(--navy)}
+@media(max-width:900px){
+  .admin-shell{grid-template-columns:1fr}
+  .admin-side{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:10px}
+  .admin-side::-webkit-scrollbar{display:none}
+  .admin-side button{flex:0 0 auto}
+}
 
 /* ============ FOOTER ============ */
 footer.site{background:var(--navy);color:#a9bccb;padding:70px 0 0;margin-top:0}
@@ -428,6 +460,7 @@ footer.site{background:var(--navy);color:#a9bccb;padding:70px 0 0;margin-top:0}
 /* ============ RESPONSIVE ============ */
 @media(max-width:1100px){
   nav.main{display:none}
+  .nav-scroll-btn{display:none!important}
   .hamburger{display:flex}
   .cat-grid,.loc-grid,.builder-grid,.why-grid,.steps-grid,.values-grid{grid-template-columns:repeat(2,1fr)}
   .prop-grid,.similar-grid{grid-template-columns:repeat(2,1fr)}
@@ -463,7 +496,15 @@ footer.site{background:var(--navy);color:#a9bccb;padding:70px 0 0;margin-top:0}
   .modal{padding:26px 20px}
   .admin-stats{grid-template-columns:1fr 1fr}
   .topbar .tb-right{display:none}
-  .nav-actions .btn-list{display:none}
+  .nav-in{gap:12px}
+  .logo-text span{display:none}
+  .logo-text b{font-size:17px}
+  .nav-actions{gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 0}
+  .nav-actions::-webkit-scrollbar{display:none}
+  .nav-actions .btn-sm{padding:8px 10px;font-size:12.5px;white-space:nowrap}
+  .nav-actions .btn-list{flex:0 0 auto}
+  .user-chip{padding:4px 8px 4px 4px;gap:5px}
+  .user-chip .user-name{display:none}
   .footer-grid{grid-template-columns:1fr}
   .spec-grid{grid-template-columns:repeat(2,1fr)}
   .table-wrap{overflow-x:auto}
@@ -532,9 +573,12 @@ footer.site{background:var(--navy);color:#a9bccb;padding:70px 0 0;margin-top:0}
       <a href="#saved" data-route="saved">Saved<span class="saved-count" id="savedCount">0</span></a>
       <a href="#about" data-route="about">About Us</a>
       <a href="#contact" data-route="contact">Contact</a>
+      <a href="#admin" data-route="admin" id="navAdminLink">Admin</a>
     </nav>
     <div class="nav-actions" style="margin-left:auto">
+      <button type="button" class="nav-scroll-btn" id="navScrollLeft" aria-label="Scroll navigation left"><svg class="ic"><use href="#i-chev-l"/></svg></button>
       <span id="authArea"></span>
+      <button type="button" class="nav-scroll-btn" id="navScrollRight" aria-label="Scroll navigation right"><svg class="ic"><use href="#i-chev-r"/></svg></button>
       <a class="btn btn-gold btn-sm btn-list" href="#list-property" data-route="list-property">List Your Property</a>
       <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg></button>
     </div>
@@ -941,6 +985,11 @@ footer.site{background:var(--navy);color:#a9bccb;padding:70px 0 0;margin-top:0}
         <div class="field"><label for="apBaths">Bathrooms</label><input id="apBaths" type="number" min="0" max="10"></div>
         <div class="field"><label for="apArea">Area (sq.ft.)</label><input id="apArea" type="number" min="50"></div>
         <div class="field"><label for="apImage">Main Image URL</label><input id="apImage" type="url" placeholder="https://images.unsplash.com/…"></div>
+        <div class="field"><label for="apStatus">Publication Status</label><select id="apStatus"><option value="published">Published</option><option value="draft">Draft</option></select></div>
+        <div class="field"><label for="apAddress">Address</label><input id="apAddress"></div>
+        <div class="field"><label for="apFurnishing">Furnishing</label><select id="apFurnishing"><option>Semi Furnished</option><option>Fully Furnished</option><option>Unfurnished</option><option>Ready to Move Furnished</option></select></div>
+        <div class="field" style="grid-column:1/-1"><label for="apImages">Image URLs (one per line)</label><textarea id="apImages" rows="3" placeholder="https://images.unsplash.com/photo-…"></textarea></div>
+        <div class="field" style="grid-column:1/-1"><label for="apDescription">Description</label><textarea id="apDescription" rows="3"></textarea></div>
       </div>
       <label class="check-row"><input type="checkbox" id="apFeatured"> Featured listing</label>
       <label class="check-row"><input type="checkbox" id="apLuxury"> Luxury / Premium</label>
@@ -1660,6 +1709,46 @@ async function sbInsert(table, row){
   try{ const {error} = await sb.from(table).insert([row]); if(error) throw error; return {ok:true}; }
   catch(e){ console.warn("Supabase insert failed", e); return {ok:false, error:e}; }
 }
+function supabaseConfigured(){ return !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_PUBLISHABLE_KEY); }
+async function sbSelectAll(table){
+  const sb = await initSupabase(); if(!sb) return {ok:false, demo:true, data:[]};
+  try{ const {data,error} = await sb.from(table).select("*").order("created_at",{ascending:false}); if(error) throw error; return {ok:true, data:data||[]}; }
+  catch(e){ console.warn("Supabase select failed", table, e); return {ok:false, error:e, data:[]}; }
+}
+async function sbUpdate(table, matchCol, matchVal, patch){
+  const sb = await initSupabase(); if(!sb) return {ok:false, demo:true};
+  try{ const {error} = await sb.from(table).update(patch).eq(matchCol, matchVal); if(error) throw error; return {ok:true}; }
+  catch(e){ console.warn("Supabase update failed", table, e); return {ok:false, error:e}; }
+}
+async function sbDelete(table, matchCol, matchVal){
+  const sb = await initSupabase(); if(!sb) return {ok:false, demo:true};
+  try{ const {error} = await sb.from(table).delete().eq(matchCol, matchVal); if(error) throw error; return {ok:true}; }
+  catch(e){ console.warn("Supabase delete failed", table, e); return {ok:false, error:e}; }
+}
+/* Role is always read from profiles.role on the server (RLS is_admin());
+   the locally cached role is display-only and is re-verified on admin entry. */
+async function sbProfileRole(sb, uid){
+  try{ const {data} = await sb.from("profiles").select("role,full_name,email").eq("id",uid).maybeSingle(); return data||null; }
+  catch(e){ return null; }
+}
+async function syncSupabaseCurrentUser(sb, user){
+  if(!user) return null;
+  const prof = await sbProfileRole(sb, user.id);
+  const rec = { id:user.id, name:(prof&&prof.full_name)||(user.user_metadata&&user.user_metadata.full_name)||(user.email||"").split("@")[0], email:user.email, role:(prof&&prof.role)||"user" };
+  store.set(KEYS.user, rec);
+  return rec;
+}
+async function resolveAdminAccess(){
+  if(supabaseConfigured()){
+    const sb = await initSupabase();
+    if(!sb) return {mode:"supabase", admin:false, user:null, unavailable:true};
+    const {data:{user}} = await sb.auth.getUser(); /* server-validated session */
+    if(!user){ store.del(KEYS.user); return {mode:"supabase", admin:false, user:null}; }
+    const rec = await syncSupabaseCurrentUser(sb, user);
+    return {mode:"supabase", admin:!!(rec&&rec.role==="admin"), user:rec};
+  }
+  return {mode:"demo", admin:isAdmin(), user:currentUser()};
+}
 /* When Supabase is configured, published rows replace the bundled demo listings.
    Any failure leaves the demo dataset untouched — the page never breaks. */
 async function loadSupabaseProperties(sb){
@@ -1821,10 +1910,31 @@ async function handleEnquirySubmit(e){
 
 /* ---------- Auth (Supabase when configured, demo otherwise) ---------- */
 function currentUser(){ return store.get(KEYS.user, null); }
+function updateNavScrollBtns(){
+  const nav=$("#mainNav"), l=$("#navScrollLeft"), r=$("#navScrollRight");
+  if(!nav||!l||!r) return;
+  const scrollable = nav.clientWidth>0 && nav.scrollWidth>nav.clientWidth+4;
+  const maxLeft = Math.max(0, nav.scrollWidth-nav.clientWidth);
+  l.classList.toggle("show", scrollable && nav.scrollLeft>4);
+  r.classList.toggle("show", scrollable && nav.scrollLeft<maxLeft-4);
+}
+function bindNavScroll(){
+  const nav=$("#mainNav"); if(!nav) return;
+  const l=$("#navScrollLeft"), r=$("#navScrollRight");
+  if(l&&!l._hmBound){ l._hmBound=true; l.addEventListener("click",()=>nav.scrollBy({left:-240,behavior:"smooth"})); }
+  if(r&&!r._hmBound){ r._hmBound=true; r.addEventListener("click",()=>nav.scrollBy({left:240,behavior:"smooth"})); }
+  if(!nav._hmScrollBound){
+    nav._hmScrollBound=true;
+    nav.addEventListener("scroll",updateNavScrollBtns,{passive:true});
+    nav.addEventListener("wheel",e=>{ if(nav.scrollWidth>nav.clientWidth && Math.abs(e.deltaY)>Math.abs(e.deltaX)){ nav.scrollLeft+=e.deltaY; e.preventDefault(); } },{passive:false});
+  }
+  if(!window._hmNavResizeBound){ window._hmNavResizeBound=true; window.addEventListener("resize",updateNavScrollBtns); }
+  updateNavScrollBtns();
+}
 function renderAuthArea(){
   const area = $("#authArea"); const u = currentUser();
   if(u){
-    area.innerHTML = `<span class="user-chip"><span class="avatar">${esc((u.name||"U").trim().charAt(0).toUpperCase())}</span><span>${esc(u.name||u.email)}</span><button class="btn btn-outline btn-sm" id="profileBtn" type="button">Profile</button><button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Logout</button></span>`;
+    area.innerHTML = `<span class="user-chip"><span class="avatar">${esc((u.name||"U").trim().charAt(0).toUpperCase())}</span><span class="user-name">${esc(u.name||u.email)}${u.role==="admin"?' <span style="color:var(--gold-dark);font-weight:700">(Admin)</span>':""}</span><button class="btn btn-outline btn-sm" id="profileBtn" type="button">Profile</button><button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Logout</button></span>`;
     $("#logoutBtn").addEventListener("click", logout);
     $("#profileBtn").addEventListener("click", openProfileModal);
   } else {
@@ -1834,6 +1944,7 @@ function renderAuthArea(){
   $("#authModeNote").innerHTML = (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_PUBLISHABLE_KEY)
     ? `<b>Production mode:</b> accounts are managed securely by Supabase Auth. Passwords are never stored in this page.`
     : `<b>Demo mode:</b> no backend keys are configured, so accounts are stored locally in this browser (passwords hashed with SHA-256) purely to demonstrate the experience. Add your Supabase URL + publishable key in CONFIG (top of script) for real accounts. <br><b>Demo admin:</b> ${DEMO_ADMIN.email} / ${DEMO_ADMIN.password}`;
+  updateNavScrollBtns();
 }
 async function logout(){
   const sb = await initSupabase().catch(()=>null); if(sb){ try{ await sb.auth.signOut(); }catch(e){} }
@@ -1867,13 +1978,13 @@ async function handleAuthSubmit(e){
         const {data,error} = await sb.auth.signUp({email, password:passEl.value, options:{data:{full_name:nameEl.value.trim()}}});
         if(error) throw error;
         if(data.user && !data.session){ showSuccess("Account created. Please check your email to confirm, then login."); return; }
-        store.set(KEYS.user, {name:nameEl.value.trim(), email, role: email===DEMO_ADMIN.email?"admin":"user"});
+        await syncSupabaseCurrentUser(sb, data.user);
         finishAuth(`Welcome, ${nameEl.value.trim()}! Your account is ready.`);
       } else if(authMode==="login"){
         const {data,error} = await sb.auth.signInWithPassword({email, password:passEl.value});
         if(error) throw error;
-        const name = (data.user.user_metadata && data.user.user_metadata.full_name) || email.split("@")[0];
-        store.set(KEYS.user, {name, email, role: email===DEMO_ADMIN.email?"admin":"user"});
+        const rec = await syncSupabaseCurrentUser(sb, data.user);
+        const name = rec ? rec.name : email.split("@")[0];
         finishAuth(`Welcome back, ${name}!`);
       } else {
         const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.href});
@@ -1882,7 +1993,8 @@ async function handleAuthSubmit(e){
       }
       return;
     }
-    /* Demo local auth */
+    if(supabaseConfigured()){ toast("Secure sign-in is unavailable right now. Please try again shortly.","error"); return; }
+    /* Demo local auth (only when no Supabase keys are configured) */
     const users = store.get(KEYS.users, []);
     if(authMode==="forgot"){
       const found = users.find(u=>u.email===email) || email===DEMO_ADMIN.email;
@@ -2000,7 +2112,10 @@ function bindListProperty(){
       };
       let saved=false;
       if(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_PUBLISHABLE_KEY){
-        const r = await sbInsert("property_submissions", { owner_name:rec.owner, email:rec.email, phone:rec.phone, title:rec.title, type:rec.type, listing_type:rec.listing, city:rec.city, locality:rec.locality, price:rec.price, area:rec.area, bedrooms:rec.beds, bathrooms:rec.baths, description:rec.description, status:"pending" });
+        const corePayload = { owner_name:rec.owner, email:rec.email, phone:rec.phone, title:rec.title, type:rec.type, listing_type:rec.listing, city:rec.city, locality:rec.locality, price:rec.price, area:rec.area, bedrooms:rec.beds, bathrooms:rec.baths, description:rec.description, status:"pending" };
+        /* Richer payload (images/furnishing/amenities) needs admin-migration.sql; fall back to core fields if the DB has not been migrated yet. */
+        let r = await sbInsert("property_submissions", { ...corePayload, images:rec.images, furnishing:rec.furnishing, amenities:rec.amenities, possession_status:rec.propStatus });
+        if(!r.ok && !r.demo) r = await sbInsert("property_submissions", corePayload);
         if(r.ok) saved=true; else if(r.error){ toast("Submission failed — please try again.","error"); return; }
       }
       if(!saved){ const subs=store.get(KEYS.submissions,[]); store.set(KEYS.submissions,[rec,...subs]); saved=true; }
@@ -2066,115 +2181,376 @@ function animateCounters(){
 }
 
 /* ---------- Admin ---------- */
-let adminTab = "properties"; let editingId = null;
+let adminTab = "overview"; let editingId = null;
+let adminData = null;
+let adminFilter = {q:"", status:"all", date:""};
 function isAdmin(){ const u=currentUser(); return !!(u && u.role==="admin"); }
-function renderAdmin(){
+function normalizeDbProperty(r){
+  return { id:r.id, _db:true, _dbStatus:r.status||"published", code:r.code||("HM-"+r.id), title:r.title||"", city:r.city||"", locality:r.locality||r.city||"",
+    address:r.address||"", lat:(r.lat!=null&&r.lat!=="")?Number(r.lat):null, lng:(r.lng!=null&&r.lng!=="")?Number(r.lng):null,
+    price:Number(r.price||0), listing:r.listing||"buy", type:r.type||"Apartment", beds:r.beds||0, baths:r.baths||0, area:r.area||0,
+    carpet:r.carpet||Math.round((r.area||0)*0.82), furnishing:r.furnishing||"", status:r.possession_status==="Under Construction"?"Under Construction":"Ready to Move",
+    possession:r.possession||"Immediate", featured:!!r.featured, verified:r.verified!==false, luxury:!!r.luxury, builder:r.builder||"",
+    images:(r.images&&r.images.length)?r.images:[FALLBACK_IMG], amenities:r.amenities||[], description:r.description||"", createdAt:r.created_at||null };
+}
+function normalizeDbSubmission(r){
+  return { id:r.id, _db:true, title:r.title||"", owner:r.owner_name||"", email:r.email||"", phone:r.phone||"", city:r.city||"", locality:r.locality||r.city||"",
+    price:Number(r.price||0), type:r.type||"", listing:r.listing_type||"buy", beds:r.bedrooms||0, baths:r.bathrooms||0, area:r.area||0,
+    furnishing:r.furnishing||"", propStatus:r.possession_status||"Ready to Move", amenities:r.amenities||[],
+    images:(r.images&&r.images.length)?r.images:[], description:r.description||"", status:r.status||"pending", createdAt:r.created_at||null };
+}
+function normalizeDbEnquiry(r, props){
+  const byId=(props||[]).find(p=>String(p.id)===String(r.property_id));
+  const byCode=(props||[]).find(p=>p.code===r.property_code);
+  const prop=byId||byCode;
+  return { id:r.id, _db:true, title:prop?prop.title:(r.property_code||"Property"), code:r.property_code||(prop?prop.code:""), propertyId:r.property_id,
+    name:r.full_name||"", email:r.email||"", phone:r.phone||"", message:r.message||"", mode:r.type||"enquiry", status:r.status||"new", createdAt:r.created_at||null };
+}
+function normalizeDbAppointment(r, props){
+  const byId=(props||[]).find(p=>String(p.id)===String(r.property_id));
+  const byCode=(props||[]).find(p=>p.code===r.property_code);
+  const prop=byId||byCode;
+  return { id:r.id, _db:true, title:prop?prop.title:(r.property_code||"Property"), code:r.property_code||(prop?prop.code:""), propertyId:r.property_id,
+    name:r.full_name||"", email:r.email||"", phone:r.phone||"", message:r.message||"", date:r.preferred_date||"", time:r.preferred_time||"", status:r.status||"pending", createdAt:r.created_at||null };
+}
+function normalizeDbProfile(r){
+  return { id:r.id, _db:true, name:r.full_name||"", email:r.email||"", role:r.role||"user", createdAt:r.created_at||null };
+}
+async function loadAdminData(){
+  const empty={props:[],subs:[],users:[],enquiries:[],appointments:[]};
+  if(supabaseConfigured()){
+    const sb=await initSupabase();
+    if(!sb) return {...empty, source:"supabase", error:new Error("Supabase unavailable")};
+    const [pr,sr,ur,er,ar]=await Promise.all([
+      sb.from("properties").select("*").order("created_at",{ascending:false}),
+      sb.from("property_submissions").select("*").order("created_at",{ascending:false}),
+      sb.from("profiles").select("*").order("created_at",{ascending:false}),
+      sb.from("inquiries").select("*").order("created_at",{ascending:false}),
+      sb.from("appointments").select("*").order("created_at",{ascending:false})
+    ]);
+    const firstError=pr.error||sr.error||ur.error||er.error||ar.error;
+    if(firstError){ console.warn("Admin data load failed", firstError); return {...empty, source:"supabase", error:firstError}; }
+    const props=(pr.data||[]).map(normalizeDbProperty);
+    return { source:"supabase", props,
+      subs:(sr.data||[]).map(normalizeDbSubmission),
+      users:(ur.data||[]).map(normalizeDbProfile),
+      enquiries:(er.data||[]).map(r=>normalizeDbEnquiry(r,props)),
+      appointments:(ar.data||[]).map(r=>normalizeDbAppointment(r,props)) };
+  }
+  const demoUsers=store.get(KEYS.users,[]).map(u=>({id:u.email,_db:false,name:u.name,email:u.email,role:u.role||"user",createdAt:u.createdAt||null}));
+  const me=currentUser();
+  if(me&&me.role==="admin"&&!demoUsers.some(u=>u.email===DEMO_ADMIN.email))
+    demoUsers.unshift({id:DEMO_ADMIN.email,_db:false,name:DEMO_ADMIN.name,email:DEMO_ADMIN.email,role:"admin",createdAt:null});
+  return { source:"demo",
+    props:getAllProperties().map(p=>({...p,_db:false,_dbStatus:"published"})),
+    subs:store.get(KEYS.submissions,[]),
+    users:demoUsers,
+    enquiries:store.get(KEYS.enquiries,[]),
+    appointments:store.get(KEYS.appointments,[]) };
+}
+async function refreshPublicProperties(){
+  const sb=await initSupabase().catch(()=>null);
+  if(sb) loadSupabaseProperties(sb);
+}
+async function adminRefresh(){
+  adminData=await loadAdminData();
+  renderAdminBody();
+  if(adminData&&adminData.source==="supabase") refreshPublicProperties();
+}
+function adminPropertyById(id){
+  const list=(adminData&&adminData.props)||getAllProperties();
+  return list.find(x=>String(x.id)===String(id))||null;
+}
+function adminFmtDate(v){ if(!v) return "—"; const d=new Date(v); return isNaN(d.getTime())?esc(v):d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}); }
+function adminStatusLabel(kind, value){
+  const maps={
+    enquiry:{new:"New",in_progress:"In Progress",resolved:"Resolved"},
+    appointment:{pending:"Pending",approved:"Approved",rejected:"Rejected"},
+    submission:{pending:"Pending",approved:"Approved",rejected:"Rejected"},
+    property:{published:"Published",draft:"Draft"}
+  };
+  return (maps[kind]&&maps[kind][value])||value||"—";
+}
+async function renderAdmin(force){
+  const root=$("#adminRoot"); if(!root) return;
+  const access=await resolveAdminAccess();
+  if(!access.admin){ renderAdminGate(access); return; }
+  $("#adminTitle").textContent="Administrator Dashboard";
+  if(!adminData||force){
+    root.innerHTML=`<div class="admin-loading"><h3 style="font-size:22px;margin-bottom:8px;color:var(--navy)">Loading dashboard…</h3><p>Fetching live data${access.mode==="supabase"?" from Supabase":" (demo mode)"}.</p></div>`;
+    adminData=await loadAdminData();
+  }
+  renderAdminBody();
+}
+function renderAdminGate(access){
   const root=$("#adminRoot");
-  if(!isAdmin()){
-    $("#adminTitle").textContent="Admin Panel";
-    root.innerHTML = `<div class="admin-gate">
-      <div class="lock">${icon("lock")}</div><h3 style="font-size:24px;margin-bottom:8px">Restricted Area</h3>
-      <p style="color:var(--muted);font-size:14px;margin-bottom:20px">Sign in with an administrator account to manage properties, submissions, enquiries and appointments. Access is checked against the signed-in user’s role — not just hidden UI.</p>
-      <form id="adminGateForm" novalidate style="text-align:left">
-        <div class="field"><label for="agEmail">Admin Email</label><input id="agEmail" type="email" placeholder="admin@havenmark.in"></div>
-        <div class="field"><label for="agPass">Password</label><input id="agPass" type="password" placeholder="••••••••"></div>
-        <button class="btn btn-gold btn-lg" type="submit" style="width:100%">Sign in as Admin</button>
-      </form>
-      <p style="font-size:12.5px;color:var(--muted);margin-top:16px">Demo credentials: <b>admin@havenmark.in</b> / <b>Haven123!</b><br>With Supabase, protect this area with RLS + a <code>profiles.role='admin'</code> claim.</p>
-    </div>`;
-    $("#adminGateForm").addEventListener("submit", async e=>{
-      e.preventDefault();
-      const em=$("#agEmail").value.trim().toLowerCase(), pw=$("#agPass").value;
-      if(em===DEMO_ADMIN.email && pw===DEMO_ADMIN.password){
-        store.set(KEYS.user,{name:DEMO_ADMIN.name,email:em,role:"admin"}); renderAuthArea(); toast("Signed in as Admin.","success"); renderAdmin();
-      } else toast("Invalid admin credentials.","error");
-    });
-    return;
-  }
-  const props=getAllProperties(), subs=store.get(KEYS.submissions,[]), enqs=store.get(KEYS.enquiries,[]), appts=store.get(KEYS.appointments,[]);
-  const pending=subs.filter(s=>s.status==="pending").length;
-  const tabs=[["properties","Properties ("+props.length+")"],["submissions","Submissions ("+pending+" pending)"],["enquiries","Enquiries ("+enqs.length+")"],["appointments","Appointments ("+appts.length+")"]];
-  let body="";
-  if(adminTab==="properties"){
-    body = `<div class="table-wrap"><table class="admin-table"><thead><tr><th>Property</th><th>City</th><th>Price</th><th>Type</th><th>Flags</th><th>Actions</th></tr></thead><tbody>${
-      props.map(p=>`<tr><td><b>${esc(p.title)}</b><br><span style="color:var(--muted);font-size:12px">${esc(p.code)} · ${esc(p.locality)}</span></td><td>${esc(p.city)}</td><td>${formatINR(p.price,p.listing)}</td><td>${esc(p.type)}<br><span style="color:var(--muted);font-size:12px">${esc(p.listing)}</span></td><td>${p.featured?"★ Featured<br>":""}${p.luxury?"Luxury<br>":""}${p.verified?"Verified":""}</td><td><div class="table-actions"><button data-ap-edit="${p.id}">Edit</button><button class="gold-b" data-ap-feature="${p.id}">${p.featured?"Unfeature":"Feature"}</button><button class="danger" data-ap-delete="${p.id}">Delete</button></div></td></tr>`).join("")
-    }</tbody></table></div>`;
+  $("#adminTitle").textContent="Admin Panel";
+  const signed=currentUser();
+  const isSb=access.mode==="supabase";
+  root.innerHTML=`<div class="admin-gate">
+    <div class="lock">${icon("lock")}</div><h3 style="font-size:24px;margin-bottom:8px">Restricted Area</h3>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:20px">Sign in with an administrator account to manage properties, submissions, enquiries and appointments. ${isSb?"Access is verified against your account’s role in the database (RLS) — it cannot be granted from this page.":""}</p>
+    ${signed?`<p style="font-size:13px;background:var(--grey-bg);border:1px solid var(--line2);border-radius:11px;padding:10px 14px;margin-bottom:16px">Signed in as <b>${esc(signed.email)}</b> (${esc(signed.role||"user")}). ${signed.role!=="admin"?"This account does not have administrator access.":""}</p>`:""}
+    <p class="err" id="agError" style="display:none;color:var(--red);font-size:13.5px;margin-bottom:12px"></p>
+    <form id="adminGateForm" novalidate style="text-align:left">
+      <div class="field"><label for="agEmail">Admin Email</label><input id="agEmail" type="email" autocomplete="username" placeholder="you@example.com"></div>
+      <div class="field"><label for="agPass">Password</label><input id="agPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+      <button class="btn btn-gold btn-lg" type="submit" id="agSubmit" style="width:100%">Sign in as Admin</button>
+    </form>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:16px">${isSb
+      ? `No admin account yet? <a href="#home" data-route="home" style="color:var(--gold-dark);font-weight:600">Create a normal account</a> first, then a database admin promotes it (see README: “First administrator”).`
+      : `Demo mode only (no Supabase keys configured). Demo credentials: <b>${DEMO_ADMIN.email}</b> / <b>${DEMO_ADMIN.password}</b>`}</p>
+  </div>`;
+  bindRouteLinks(root);
+  $("#adminGateForm").addEventListener("submit", async e=>{
+    e.preventDefault();
+    const em=$("#agEmail").value.trim().toLowerCase(), pw=$("#agPass").value;
+    const errEl=$("#agError"); const showErr=m=>{ if(errEl){ errEl.textContent=m; errEl.style.display="block"; } };
+    const btn=$("#agSubmit"); btn.disabled=true; const old=btn.textContent; btn.textContent="Signing in…";
+    try{
+      if(isSb){
+        const sb=await initSupabase();
+        if(!sb){ showErr("Secure sign-in is unavailable right now. Please try again shortly."); return; }
+        const {error}=await sb.auth.signInWithPassword({email:em,password:pw});
+        if(error){ showErr(error.message||"Invalid admin credentials."); return; }
+        const again=await resolveAdminAccess(); renderAuthArea();
+        if(again.admin){ toast("Signed in as Admin.","success"); adminData=null; renderAdmin(); }
+        else showErr(`Signed in as ${em}, but this account does not have the administrator role. An existing administrator must promote it in the database.`);
+      } else {
+        if(em===DEMO_ADMIN.email && pw===DEMO_ADMIN.password){
+          store.set(KEYS.user,{name:DEMO_ADMIN.name,email:em,role:"admin"}); renderAuthArea(); toast("Signed in as Admin (demo).","success"); adminData=null; renderAdmin();
+        } else showErr("Invalid admin credentials.");
+      }
+    } finally { btn.disabled=false; btn.textContent=old; }
+  });
+}
+function renderAdminBody(){
+  const root=$("#adminRoot"); const d=adminData; if(!root||!d) return;
+  $("#adminTitle").textContent="Administrator Dashboard";
+  const props=d.props||[], subs=d.subs||[], users=d.users||[], enqs=d.enquiries||[], appts=d.appointments||[];
+  const subCountByEmail={}; subs.forEach(s=>{ const k=(s.email||"").toLowerCase(); if(k) subCountByEmail[k]=(subCountByEmail[k]||0)+1; });
+  const approvedProps=props.filter(p=>p._db?p._dbStatus==="published":true).length;
+  const draftProps=props.filter(p=>p._db&&p._dbStatus==="draft").length;
+  const pendingSubs=subs.filter(s=>s.status==="pending").length;
+  const rejectedSubs=subs.filter(s=>s.status==="rejected").length;
+  const pendingEnqs=enqs.filter(x=>(x.status||"new")==="new").length;
+  const pendingAppts=appts.filter(x=>(x.status||"pending")==="pending").length;
+  const sideItems=[
+    ["overview","Overview",""], ["properties","Properties",props.length], ["submissions","Property Approvals",pendingSubs?pendingSubs+" pending":subs.length],
+    ["users","Users",users.length], ["enquiries","Enquiries",enqs.length], ["appointments","Appointments",appts.length]
+  ];
+  const side=`<aside class="admin-side" aria-label="Admin sections">${sideItems.map(([id,label,count])=>`<button type="button" data-adtab="${id}" class="${adminTab===id?"active":""}" aria-current="${adminTab===id}"><span>${esc(label)}</span>${count!==""&&count!=null?`<span class="side-count">${esc(String(count))}</span>`:""}</button>`).join("")}</aside>`;
+  const q=adminFilter.q.trim().toLowerCase();
+  const match=(...vals)=>!q||vals.join(" ").toLowerCase().includes(q);
+  const statusFilter=(options)=>`<select id="adminStatusFilter" aria-label="Filter by status">${options.map(([v,l])=>`<option value="${v}" ${adminFilter.status===v?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+  const toolbar=(inner)=>`<div class="admin-tools"><input class="admin-search" id="adminSearch" type="search" placeholder="Search…" value="${esc(adminFilter.q)}" aria-label="Search">${inner}<button type="button" class="btn btn-outline btn-sm" data-admin-refresh>↻ Refresh</button></div>`;
+  let main="";
+  if(d.error){
+    main=`<div class="admin-error"><h3>Could not load dashboard data</h3><p style="font-size:14px;margin-bottom:18px">${esc(d.error.message||String(d.error))}<br>If this mentions missing columns or policies, run <b>admin-migration.sql</b> in the Supabase SQL Editor, then refresh.</p><button type="button" class="btn btn-gold btn-sm" data-admin-retry>Retry</button></div>`;
+  } else if(adminTab==="overview"){
+    const card=(val,label,sub)=>`<div class="admin-stat"><b>${val}</b><span>${esc(label)}</span>${sub?`<div style="font-size:12.5px;color:var(--muted);margin-top:4px">${esc(sub)}</div>`:""}</div>`;
+    main=`<div class="admin-stats" style="margin-bottom:0">
+      ${card(props.length,"Total Properties",draftProps?draftProps+" draft":"")}
+      ${card(approvedProps,"Approved Properties","Published listings")}
+      ${card(pendingSubs,"Pending Submissions","Awaiting review")}
+      ${card(rejectedSubs,"Rejected Submissions","")}
+      ${card(users.length,"Registered Users","")}
+      ${card(enqs.length,"Total Enquiries","")}
+      ${card(pendingEnqs,"Pending Enquiries","Status: New")}
+      ${card(appts.length,"Appointments",pendingAppts?pendingAppts+" awaiting decision":"")}
+    </div>
+    <div class="admin-tools" style="margin-top:20px"><span style="font-size:13px;color:var(--muted)">Data source: ${d.source==="supabase"?"Supabase (live)":"demo mode (this browser’s local data)"} · refreshed ${new Date().toLocaleTimeString("en-IN")}</span><span style="flex:1"></span><button type="button" class="btn btn-gold btn-sm" id="adminAddBtn2">+ Add Property</button><button type="button" class="btn btn-outline btn-sm" data-admin-refresh>↻ Refresh</button></div>`;
+  } else if(adminTab==="properties"){
+    const rows=props.filter(p=>(adminFilter.status==="all"||(p._db?p._dbStatus:"published")===adminFilter.status)&&match(p.title,p.code,p.city,p.locality,p.type));
+    main=toolbar(statusFilter([["all","All statuses"],["published","Published"],["draft","Draft"]])+(d.source==="supabase"?`<button type="button" class="btn btn-gold btn-sm" id="adminAddBtn">+ Add Property</button>`:`<button type="button" class="btn btn-gold btn-sm" id="adminAddBtn">+ Add Property</button>`))
+      +(rows.length?`<div class="table-wrap"><table class="admin-table"><thead><tr><th>Property</th><th>City</th><th>Price</th><th>Type</th><th>Status</th><th>Flags</th><th>Actions</th></tr></thead><tbody>${
+        rows.map(p=>`<tr><td><b>${esc(p.title)}</b><br><span style="color:var(--muted);font-size:12px">${esc(p.code)} · ${esc(p.locality)}</span></td><td>${esc(p.city)}</td><td>${formatINR(p.price,p.listing)}</td><td>${esc(p.type)}<br><span style="color:var(--muted);font-size:12px">${esc(p.listing)}</span></td><td><span class="status-pill ${p._dbStatus||"published"}">${esc(adminStatusLabel("property",p._dbStatus||"published"))}</span></td><td>${p.featured?"★ Featured<br>":""}${p.luxury?"Luxury<br>":""}${p.verified?"Verified":""}</td><td><div class="table-actions"><button data-ap-edit="${esc(String(p.id))}">Edit</button><button class="gold-b" data-ap-feature="${esc(String(p.id))}">${p.featured?"Unfeature":"Feature"}</button>${p._db?`<select data-ap-status="${esc(String(p.id))}" aria-label="Publication status"><option value="published" ${p._dbStatus==="published"?"selected":""}>Published</option><option value="draft" ${p._dbStatus==="draft"?"selected":""}>Draft</option></select>`:""}<button class="danger" data-ap-delete="${esc(String(p.id))}">Delete</button></div></td></tr>`).join("")
+      }</tbody></table></div>`:`<div class="empty-state"><h3>No properties match</h3><p>Try a different search or status filter${d.source==="supabase"?"":" (demo listings come from this browser)"}.</p></div>`);
   } else if(adminTab==="submissions"){
-    body = subs.length ? `<div class="table-wrap"><table class="admin-table"><thead><tr><th>Submission</th><th>Owner</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody>${
-      subs.map(s=>`<tr><td><b>${esc(s.title)}</b><br><span style="color:var(--muted);font-size:12px">${esc(s.id)} · ${esc(s.city)}</span></td><td>${esc(s.owner)}<br><span style="color:var(--muted);font-size:12px">${esc(s.phone)}</span></td><td>${formatINR(s.price,s.listing)}</td><td><span class="status-pill ${s.status}">${esc(s.status)}</span></td><td><div class="table-actions">${s.status==="pending"?`<button data-sub-approve="${esc(s.id)}">Approve &amp; Publish</button><button class="danger" data-sub-reject="${esc(s.id)}">Reject</button>`:""}</div></td></tr>`).join("")
-    }</tbody></table></div>` : `<div class="empty-state"><h3>No submissions yet</h3><p>Owner submissions from “List Your Property” will appear here for review.</p></div>`;
+    const rows=subs.filter(s=>(adminFilter.status==="all"||s.status===adminFilter.status)&&match(s.title,s.owner,s.email,s.phone,s.city,s.locality,s.type));
+    main=toolbar(statusFilter([["all","All statuses"],["pending","Pending"],["approved","Approved"],["rejected","Rejected"]]))
+      +(rows.length?`<div class="table-wrap"><table class="admin-table"><thead><tr><th>Submission</th><th>Owner / Submitter</th><th>Location</th><th>Price</th><th>Type</th><th>Images</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead><tbody>${
+        rows.map(s=>`<tr><td><b>${esc(s.title)}</b><br><span style="color:var(--muted);font-size:12px">${esc(s.id)}${s.description?`<br>${esc(String(s.description).slice(0,90))}${String(s.description).length>90?"…":""}`:""}</span></td><td>${esc(s.owner||"—")}<br><span style="color:var(--muted);font-size:12px">${esc(s.email||"")}${s.phone?`<br>${esc(s.phone)}`:""}</span></td><td>${esc(s.locality||"")}<br><span style="color:var(--muted);font-size:12px">${esc(s.city||"")}</span></td><td>${formatINR(s.price,s.listing)}</td><td>${esc(s.type||"—")}<br><span style="color:var(--muted);font-size:12px">${esc(s.listing||"")}</span></td><td>${(s.images&&s.images.length)?imgTag(s.images[0],s.title):"—"}</td><td>${adminFmtDate(s.createdAt)}</td><td><span class="status-pill ${esc(s.status)}">${esc(adminStatusLabel("submission",s.status))}</span></td><td><div class="table-actions">${s.status==="pending"?`<button data-sub-approve="${esc(String(s.id))}">Approve &amp; Publish</button><button class="danger" data-sub-reject="${esc(String(s.id))}">Reject</button>`:""}</div></td></tr>`).join("")
+      }</tbody></table></div>`:`<div class="empty-state"><h3>No submissions match</h3><p>Owner submissions from “List Your Property” will appear here for review. Pending and rejected submissions never appear as public listings.</p></div>`);
+  } else if(adminTab==="users"){
+    const rows=users.filter(u=>(adminFilter.status==="all"||u.role===adminFilter.status)&&match(u.name,u.email,u.role));
+    const me=currentUser();
+    main=toolbar(statusFilter([["all","All roles"],["admin","Administrators"],["user","Users"]]))
+      +(rows.length?`<div class="table-wrap"><table class="admin-table"><thead><tr><th>User</th><th>Role</th><th>Registered</th><th>Submissions</th><th>Actions</th></tr></thead><tbody>${
+        rows.map(u=>{ const cnt=subCountByEmail[(u.email||"").toLowerCase()]||0; const isSelf=me&&u.email===me.email; return `<tr><td><b>${esc(u.name||"—")}</b><br><span style="color:var(--muted);font-size:12px">${esc(u.email||"")}</span></td><td><span class="status-pill ${u.role==="admin"?"approved":"draft"}">${u.role==="admin"?"Administrator":"User"}</span></td><td>${adminFmtDate(u.createdAt)}</td><td>${cnt?`<button data-user-subs="${esc(u.email||"")}">${cnt} submission${cnt>1?"s":""}</button>`:"0"}</td><td><div class="table-actions">${u.role!=="admin"?`<button data-user-role="${esc(String(u.id))}" data-role="admin">Make Admin</button>`:`<button data-user-role="${esc(String(u.id))}" data-role="user" ${isSelf?"disabled title=\"You cannot demote your own account\"":""}>Demote to User</button>`}</div></td></tr>`; }).join("")
+      }</tbody></table></div><p class="admin-mode-note">Passwords and authentication secrets are never shown here. To suspend or ban an auth account, use Supabase Dashboard → Authentication → Users → Ban user.</p>`:`<div class="empty-state"><h3>No users match</h3><p>Registered user profiles will appear here.</p></div>`);
   } else if(adminTab==="enquiries"){
-    body = enqs.length ? `<div class="table-wrap"><table class="admin-table"><thead><tr><th>Property</th><th>Contact</th><th>Type</th><th>Message</th><th>When</th></tr></thead><tbody>${
-      enqs.map(x=>`<tr><td><b>${esc(x.title)}</b><br><span style="color:var(--muted);font-size:12px">${esc(x.code)} · ${esc(x.id)}</span></td><td>${esc(x.name)}<br><span style="color:var(--muted);font-size:12px">${esc(x.email)} · ${esc(x.phone)}</span></td><td>${esc(x.mode)}</td><td>${esc(x.message||"—")}</td><td>${new Date(x.createdAt).toLocaleDateString("en-IN")}</td></tr>`).join("")
-    }</tbody></table></div>` : `<div class="empty-state"><h3>No enquiries yet</h3><p>Enquiries and callback requests from property pages will appear here.</p></div>`;
+    const rows=enqs.filter(x=>(adminFilter.status==="all"||(x.status||"new")===adminFilter.status)&&match(x.title,x.code,x.name,x.email,x.phone,x.message,x.mode));
+    main=toolbar(statusFilter([["all","All statuses"],["new","New"],["in_progress","In Progress"],["resolved","Resolved"]]))
+      +(rows.length?`<div class="table-wrap"><table class="admin-table"><thead><tr><th>Property</th><th>Contact</th><th>Type</th><th>Message</th><th>Submitted</th><th>Status</th></tr></thead><tbody>${
+        rows.map(x=>`<tr><td><b>${esc(x.title||"—")}</b><br><span style="color:var(--muted);font-size:12px">${esc(x.code||"")} · ${esc(x.id)}</span></td><td>${esc(x.name||"—")}<br><span style="color:var(--muted);font-size:12px">${esc(x.email||"")} · ${esc(x.phone||"")}</span></td><td>${esc(x.mode||"enquiry")}</td><td>${esc(x.message||"—")}</td><td>${adminFmtDate(x.createdAt)}</td><td><select data-enq-status="${esc(String(x.id))}" aria-label="Enquiry status">${["new","in_progress","resolved"].map(v=>`<option value="${v}" ${(x.status||"new")===v?"selected":""}>${esc(adminStatusLabel("enquiry",v))}</option>`).join("")}</select></td></tr>`).join("")
+      }</tbody></table></div>`:`<div class="empty-state"><h3>No enquiries match</h3><p>Enquiries and callback requests from property pages will appear here.</p></div>`);
   } else {
-    body = appts.length ? `<div class="table-wrap"><table class="admin-table"><thead><tr><th>Property</th><th>Visitor</th><th>Preferred Slot</th><th>Reference</th></tr></thead><tbody>${
-      appts.map(x=>`<tr><td><b>${esc(x.title)}</b><br><span style="color:var(--muted);font-size:12px">${esc(x.code)}</span></td><td>${esc(x.name)}<br><span style="color:var(--muted);font-size:12px">${esc(x.email)} · ${esc(x.phone)}</span></td><td><b>${esc(x.date)}</b><br>${esc(x.time)}</td><td>${esc(x.id)}</td></tr>`).join("")
-    }</tbody></table></div>` : `<div class="empty-state"><h3>No appointments yet</h3><p>Visit bookings from property pages will appear here.</p></div>`;
+    const rows=appts.filter(x=>(adminFilter.status==="all"||(x.status||"pending")===adminFilter.status)&&(!adminFilter.date||x.date===adminFilter.date)&&match(x.title,x.code,x.name,x.email,x.phone,x.id));
+    main=toolbar(statusFilter([["all","All statuses"],["pending","Pending"],["approved","Approved"],["rejected","Rejected"]])+(adminTab==="appointments"?`<input type="date" id="adminDateFilter" value="${esc(adminFilter.date||"")}" aria-label="Filter by appointment date">`:""))
+      +(rows.length?`<div class="table-wrap"><table class="admin-table"><thead><tr><th>Property</th><th>Visitor</th><th>Preferred Slot</th><th>Message</th><th>Reference</th><th>Status</th></tr></thead><tbody>${
+        rows.map(x=>`<tr><td><b>${esc(x.title||"—")}</b><br><span style="color:var(--muted);font-size:12px">${esc(x.code||"")}</span></td><td>${esc(x.name||"—")}<br><span style="color:var(--muted);font-size:12px">${esc(x.email||"")} · ${esc(x.phone||"")}</span></td><td><b>${esc(x.date||"—")}</b><br>${esc(x.time||"")}</td><td>${esc(x.message||"—")}</td><td>${esc(x.id)}</td><td><select data-appt-status="${esc(String(x.id))}" aria-label="Appointment status">${["pending","approved","rejected"].map(v=>`<option value="${v}" ${(x.status||"pending")===v?"selected":""}>${esc(adminStatusLabel("appointment",v))}</option>`).join("")}</select></td></tr>`).join("")
+      }</tbody></table></div>`:`<div class="empty-state"><h3>No appointments match</h3><p>Visit bookings from property pages will appear here.</p></div>`);
   }
-  root.innerHTML = `
-    <div class="admin-stats">
-      <div class="admin-stat"><b>${props.length}</b><span>Live Properties</span></div>
-      <div class="admin-stat"><b>${pending}</b><span>Pending Submissions</span></div>
-      <div class="admin-stat"><b>${enqs.length}</b><span>Enquiries</span></div>
-      <div class="admin-stat"><b>${appts.length}</b><span>Appointments</span></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:18px">
-      <div class="admin-tabs" style="margin:0">${tabs.map(t=>`<button type="button" data-adtab="${t[0]}" class="${adminTab===t[0]?"active":""}">${esc(t[1])}</button>`).join("")}</div>
-      <button class="btn btn-gold btn-sm" id="adminAddBtn">+ Add Property</button>
-    </div>
-    ${body}`;
-  $$("[data-adtab]").forEach(b=>b.addEventListener("click", ()=>{ adminTab=b.getAttribute("data-adtab"); renderAdmin(); }));
-  $("#adminAddBtn").addEventListener("click", ()=>openAdminPropModal(null));
-  $$("[data-ap-edit]").forEach(b=>b.addEventListener("click", ()=>openAdminPropModal(b.getAttribute("data-ap-edit"))));
-  $$("[data-ap-feature]").forEach(b=>b.addEventListener("click", ()=>toggleFeature(b.getAttribute("data-ap-feature"))));
-  $$("[data-ap-delete]").forEach(b=>b.addEventListener("click", ()=>deleteProperty(b.getAttribute("data-ap-delete"))));
-  $$("[data-sub-approve]").forEach(b=>b.addEventListener("click", ()=>approveSubmission(b.getAttribute("data-sub-approve"))));
-  $$("[data-sub-reject]").forEach(b=>b.addEventListener("click", ()=>rejectSubmission(b.getAttribute("data-sub-reject"))));
+  root.innerHTML=`<div class="admin-shell">${side}<div class="admin-main">${main}</div></div>`;
+  $$("[data-adtab]").forEach(b=>b.addEventListener("click",()=>{ adminTab=b.getAttribute("data-adtab"); adminFilter={q:"",status:"all",date:""}; renderAdminBody(); }));
+  $$("[data-admin-refresh]").forEach(b=>b.addEventListener("click",()=>adminRefresh()));
+  $$("[data-admin-retry]").forEach(b=>b.addEventListener("click",()=>{ adminData=null; renderAdmin(); }));
+  const addBtn=$("#adminAddBtn")||$("#adminAddBtn2");
+  if(addBtn) addBtn.addEventListener("click",()=>openAdminPropModal(null));
+  const searchEl=$("#adminSearch");
+  if(searchEl){
+    let deb=null;
+    searchEl.addEventListener("input",()=>{
+      adminFilter.q=searchEl.value;
+      clearTimeout(deb);
+      deb=setTimeout(()=>{ renderAdminBody(); const s2=$("#adminSearch"); if(s2){ s2.focus(); try{ s2.setSelectionRange(s2.value.length,s2.value.length); }catch(e){} } },220);
+    });
+  }
+  const statusEl=$("#adminStatusFilter");
+  if(statusEl) statusEl.addEventListener("change",()=>{ adminFilter.status=statusEl.value; renderAdminBody(); });
+  const dateEl=$("#adminDateFilter");
+  if(dateEl) dateEl.addEventListener("change",()=>{ adminFilter.date=dateEl.value; renderAdminBody(); const d2=$("#adminDateFilter"); if(d2) d2.focus(); });
+  $$("[data-ap-edit]").forEach(b=>b.addEventListener("click",()=>openAdminPropModal(b.getAttribute("data-ap-edit"))));
+  $$("[data-ap-feature]").forEach(b=>b.addEventListener("click",()=>toggleFeature(b.getAttribute("data-ap-feature"))));
+  $$("[data-ap-delete]").forEach(b=>b.addEventListener("click",()=>deleteProperty(b.getAttribute("data-ap-delete"))));
+  $$("[data-ap-status]").forEach(sel=>sel.addEventListener("change",()=>adminSetPropertyStatus(sel.getAttribute("data-ap-status"), sel.value)));
+  $$("[data-sub-approve]").forEach(b=>b.addEventListener("click",()=>approveSubmission(b.getAttribute("data-sub-approve"))));
+  $$("[data-sub-reject]").forEach(b=>b.addEventListener("click",()=>rejectSubmission(b.getAttribute("data-sub-reject"))));
+  $$("[data-user-role]").forEach(b=>b.addEventListener("click",()=>adminSetUserRole(b.getAttribute("data-user-role"), b.getAttribute("data-role"))));
+  $$("[data-user-subs]").forEach(b=>b.addEventListener("click",()=>{ adminTab="submissions"; adminFilter={q:b.getAttribute("data-user-subs")||"",status:"all",date:""}; renderAdminBody(); }));
+  $$("[data-enq-status]").forEach(sel=>sel.addEventListener("change",()=>adminSetEnquiryStatus(sel.getAttribute("data-enq-status"), sel.value)));
+  $$("[data-appt-status]").forEach(sel=>sel.addEventListener("change",()=>adminSetAppointmentStatus(sel.getAttribute("data-appt-status"), sel.value)));
 }
 function savePropertyObject(p){
   const custom = store.get(KEYS.custom, []);
   const idx = custom.findIndex(x=>String(x.id)===String(p.id));
   if(idx>=0){ custom[idx]=p; store.set(KEYS.custom, custom); }
-  else { const ov=store.get(KEYS.overrides,{}); ov[p.id]={title:p.title,price:p.price,city:p.city,locality:p.locality,type:p.type,listing:p.listing,beds:p.beds,baths:p.baths,area:p.area,featured:p.featured,luxury:p.luxury,images:p.images}; store.set(KEYS.overrides, ov); }
+  else { const ov=store.get(KEYS.overrides,{}); ov[p.id]={title:p.title,price:p.price,city:p.city,locality:p.locality,address:p.address,type:p.type,listing:p.listing,beds:p.beds,baths:p.baths,area:p.area,furnishing:p.furnishing,description:p.description,featured:p.featured,luxury:p.luxury,images:p.images}; store.set(KEYS.overrides, ov); }
 }
-function toggleFeature(id){
-  const p=getProperty(id); if(!p) return;
-  savePropertyObject({...p, featured:!p.featured});
-  toast(p.featured?"Removed from featured.":"Marked as featured."); populateFilterOptions(); renderAdmin(); renderHome();
+async function adminSetPropertyStatus(id, status){
+  const p=adminPropertyById(id); if(!p||!p._db) return;
+  const r=await sbUpdate("properties","id",p.id,{status});
+  if(!r.ok){ toast("Could not update status — check administrator permissions (RLS).","error"); renderAdminBody(); return; }
+  p._dbStatus=status; toast(`Property ${status==="published"?"published":"moved to draft"}.`,"success"); renderAdminBody(); refreshPublicProperties();
 }
-function deleteProperty(id){
-  const p=getProperty(id); if(!p) return;
-  if(!confirm(`Delete “${p.title}” (${p.code})? This cannot be undone in demo mode.`)) return;
+async function toggleFeature(id){
+  const p=adminPropertyById(id); if(!p) return;
+  const next=!p.featured;
+  if(p._db){
+    const r=await sbUpdate("properties","id",p.id,{featured:next});
+    if(!r.ok){ toast("Could not update featured status — check administrator permissions (RLS).","error"); return; }
+    p.featured=next; toast(next?"Marked as featured.":"Removed from featured.","success"); renderAdminBody(); refreshPublicProperties(); return;
+  }
+  savePropertyObject({...p, featured:next});
+  toast(next?"Marked as featured.":"Removed from featured.","success");
+  adminData=await loadAdminData(); populateFilterOptions(); renderAdminBody(); renderHome();
+}
+async function deleteProperty(id){
+  const p=adminPropertyById(id); if(!p) return;
+  if(!confirm(`Delete “${p.title}” (${p.code})? This permanently removes the listing.`)) return;
+  if(p._db){
+    const r=await sbDelete("properties","id",p.id);
+    if(!r.ok){ toast("Could not delete — check administrator permissions (RLS).","error"); return; }
+    toast("Property deleted.","success"); await adminRefresh(); return;
+  }
   const custom=store.get(KEYS.custom,[]); const isCustom=custom.some(x=>String(x.id)===String(id));
   if(isCustom) store.set(KEYS.custom, custom.filter(x=>String(x.id)!==String(id)));
   else { const del=store.get(KEYS.deleted,[]); del.push(Number(id)); store.set(KEYS.deleted, del); }
   const favs=getFavs().filter(f=>f!==String(id)); store.set(KEYS.favs,favs);
-  toast("Property deleted.","success"); populateFilterOptions(); renderAdmin(); renderHome(); updateFavUI();
+  toast("Property deleted.","success");
+  adminData=await loadAdminData(); populateFilterOptions(); renderAdminBody(); renderHome(); updateFavUI();
 }
-function approveSubmission(sid){
-  const subs=store.get(KEYS.submissions,[]); const s=subs.find(x=>x.id===sid); if(!s) return;
+async function approveSubmission(sid){
+  const s=((adminData&&adminData.subs)||[]).find(x=>String(x.id)===String(sid)); if(!s) return;
+  if(s._db){
+    const payload={ title:s.title, city:s.city, locality:s.locality, address:`${s.locality}, ${s.city}`, price:Number(s.price||0), listing:s.listing||"buy", type:s.type||"Apartment",
+      beds:s.beds||0, baths:s.baths||0, area:s.area||0, carpet:Math.round((s.area||0)*0.82), furnishing:s.furnishing||"Semi Furnished", possession_status:s.propStatus||"Ready to Move",
+      images:(s.images&&s.images.length)?s.images:stockForType(s.type), amenities:(s.amenities&&s.amenities.length)?s.amenities:["Security","Parking"],
+      description:s.description||"", builder:"Owner Listing", featured:false, verified:true, is_new:true, luxury:false, status:"published",
+      code:"HM-"+Math.floor(3000+Math.random()*6000) };
+    const ins=await sbInsert("properties",payload);
+    if(!ins.ok){ toast("Could not publish this submission — check administrator permissions (RLS).","error"); return; }
+    const upd=await sbUpdate("property_submissions","id",s.id,{status:"approved"});
+    if(!upd.ok) console.warn("Submission approved but status sync failed", upd.error);
+    toast(`Approved & published as ${payload.code}.`,"success");
+    populateFilterOptions(); await adminRefresh(); return;
+  }
+  const subs=store.get(KEYS.submissions,[]); const local=subs.find(x=>x.id===sid); if(!local) return;
   const custom=store.get(KEYS.custom,[]);
   const code="HM-"+(2500+custom.length+subs.filter(x=>x.status==="approved").length+1);
-  const prop={ id:"c"+Date.now().toString(36), code, title:s.title, city:s.city, locality:s.locality, address:`${s.locality}, ${s.city}`, price:s.price, listing:s.listing, type:s.type, beds:s.beds, baths:s.baths, area:s.area, carpet:Math.round(s.area*0.82), furnishing:s.furnishing, status:s.propStatus||"Ready to Move", possession:s.propStatus==="Ready to Move"?"Immediate":"To be confirmed", floor:"—", parking:"Ask advisor", featured:false, verified:true, isNew:true, luxury:false, builder:"Owner Listing", listedDaysAgo:0, images:(s.images&&s.images.length?s.images:stockForType(s.type)), amenities:s.amenities&&s.amenities.length?s.amenities:["Security","Parking"], description:s.description, nearby:[["City Centre", s.city]], agent:{name:s.owner, agency:"Owner (Havenmark Verified)", phone:s.phone, initials:s.owner.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase()} };
+  const prop={ id:"c"+Date.now().toString(36), code, title:local.title, city:local.city, locality:local.locality, address:`${local.locality}, ${local.city}`, price:local.price, listing:local.listing, type:local.type, beds:local.beds, baths:local.baths, area:local.area, carpet:Math.round(local.area*0.82), furnishing:local.furnishing, status:local.propStatus||"Ready to Move", possession:local.propStatus==="Ready to Move"?"Immediate":"To be confirmed", floor:"—", parking:"Ask advisor", featured:false, verified:true, isNew:true, luxury:false, builder:"Owner Listing", listedDaysAgo:0, images:(local.images&&local.images.length?local.images:stockForType(local.type)), amenities:local.amenities&&local.amenities.length?local.amenities:["Security","Parking"], description:local.description, nearby:[["City Centre", local.city]], agent:{name:local.owner, agency:"Owner (Havenmark Verified)", phone:local.phone, initials:String(local.owner||"HM").split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase()} };
   store.set(KEYS.custom,[prop,...custom]);
   store.set(KEYS.submissions, subs.map(x=>x.id===sid?{...x,status:"approved",publishedCode:code}:x));
-  toast(`Approved & published as ${code}.`,"success"); populateFilterOptions(); renderHome(); renderAdmin();
+  toast(`Approved & published as ${code}.`,"success");
+  adminData=await loadAdminData(); populateFilterOptions(); renderAdminBody(); renderHome();
 }
-function rejectSubmission(sid){
+async function rejectSubmission(sid){
+  const s=((adminData&&adminData.subs)||[]).find(x=>String(x.id)===String(sid)); if(!s) return;
+  if(s._db){
+    const r=await sbUpdate("property_submissions","id",s.id,{status:"rejected"});
+    if(!r.ok){ toast("Could not reject — check administrator permissions (RLS).","error"); return; }
+    s.status="rejected"; toast("Submission rejected.","success"); renderAdminBody(); return;
+  }
   const subs=store.get(KEYS.submissions,[]);
   store.set(KEYS.submissions, subs.map(x=>x.id===sid?{...x,status:"rejected"}:x));
-  toast("Submission rejected."); renderAdmin();
+  toast("Submission rejected.","success");
+  adminData=await loadAdminData(); renderAdminBody();
 }
+async function adminSetEnquiryStatus(id, status){
+  const x=((adminData&&adminData.enquiries)||[]).find(v=>String(v.id)===String(id)); if(!x) return;
+  if(x._db){
+    const r=await sbUpdate("inquiries","id",x.id,{status});
+    if(!r.ok){ toast("Could not update enquiry status. If this mentions a missing column, run admin-migration.sql.","error"); renderAdminBody(); return; }
+  } else {
+    const list=store.get(KEYS.enquiries,[]); const rec=list.find(v=>String(v.id)===String(id));
+    if(rec){ rec.status=status; store.set(KEYS.enquiries,list); }
+  }
+  x.status=status; toast(`Enquiry marked ${adminStatusLabel("enquiry",status)}.`,"success"); renderAdminBody();
+}
+async function adminSetAppointmentStatus(id, status){
+  const x=((adminData&&adminData.appointments)||[]).find(v=>String(v.id)===String(id)); if(!x) return;
+  if(x._db){
+    const r=await sbUpdate("appointments","id",x.id,{status});
+    if(!r.ok){ toast("Could not update appointment status. If this mentions a missing column, run admin-migration.sql.","error"); renderAdminBody(); return; }
+  } else {
+    const list=store.get(KEYS.appointments,[]); const rec=list.find(v=>String(v.id)===String(id));
+    if(rec){ rec.status=status; store.set(KEYS.appointments,list); }
+  }
+  x.status=status; toast(`Appointment ${adminStatusLabel("appointment",status).toLowerCase()}.`,"success"); renderAdminBody();
+}
+async function adminSetUserRole(userId, role){
+  const target=((adminData&&adminData.users)||[]).find(u=>String(u.id)===String(userId)); if(!target) return;
+  const me=currentUser();
+  if(me&&target.email===me.email&&role==="user"){ toast("You cannot demote your own account.","error"); return; }
+  if(!confirm(`Set ${target.email} to ${role==="admin"?"Administrator":"regular User"}?`)) return;
+  if(target._db){
+    const r=await sbUpdate("profiles","id",target.id,{role});
+    if(!r.ok){ toast("Could not update role. If this mentions permissions, run admin-migration.sql (admin update policy).","error"); return; }
+  } else {
+    const list=store.get(KEYS.users,[]); const rec=list.find(u=>u.email===target.email);
+    if(rec){ rec.role=role; store.set(KEYS.users,list); }
+    if(me&&me.email===target.email) store.set(KEYS.user,{...me,role});
+  }
+  target.role=role;
+  toast(role==="admin"?"User promoted to Administrator.":"User demoted to regular User.","success");
+  renderAuthArea(); renderAdminBody();
+}
+
 function openAdminPropModal(id){
   editingId = id;
-  const p = id ? getProperty(id) : null;
+  const p = id ? (adminPropertyById(id) || getProperty(id)) : null;
   $("#apTitle").textContent = p ? "Edit Property — "+p.code : "Add New Property";
   const set=(sel,v)=>{ $(sel).value=v==null?"":v; };
   set("#apTitleInput", p?p.title:""); set("#apPrice", p?p.price:""); set("#apCity", p?p.city:""); set("#apLocality", p?p.locality:"");
   set("#apType", p?p.type:"Apartment"); set("#apListing", p?p.listing:"buy");
   set("#apBeds", p?p.beds:3); set("#apBaths", p?p.baths:2); set("#apArea", p?p.area:1400);
   set("#apImage", p&&p.images?p.images[0]:"");
+  set("#apAddress", p?(p.address||((p.locality||"")+", "+(p.city||""))):"");
+  set("#apFurnishing", p?(p.furnishing||"Semi Furnished"):"Semi Furnished");
+  set("#apImages", p&&p.images?p.images.join("\n"):"");
+  set("#apDescription", p?p.description||"":"");
+  const stEl=$("#apStatus"); if(stEl) stEl.value = p?(p._dbStatus||"published"):"published";
   $("#apFeatured").checked = p?!!p.featured:false; $("#apLuxury").checked = p?!!p.luxury:false;
   $("#apSuccess").classList.remove("show");
   openModal("adminPropModal");
@@ -2186,28 +2562,52 @@ async function handleAdminPropSubmit(e){
   ok=setInvalid($("#apPrice"), !(Number($("#apPrice").value)>=1000))&&ok;
   ok=setInvalid($("#apCity"), $("#apCity").value.trim().length<2)&&ok;
   if(!ok){ toast("Please fix highlighted fields.","error"); return; }
-  const imgUrl=$("#apImage").value.trim();
-  const base = editingId ? getProperty(editingId) : null;
-  const images = imgUrl ? [imgUrl, ...(base?base.images||[]:stockForType($("#apType").value)).filter(x=>x!==imgUrl)].slice(0,5) : (base?base.images:stockForType($("#apType").value));
-  const payload = { title:$("#apTitleInput").value.trim(), price:Number($("#apPrice").value), city:$("#apCity").value.trim(), locality:$("#apLocality").value.trim()||$("#apCity").value.trim(), type:$("#apType").value, listing:$("#apListing").value, beds:Number($("#apBeds").value||0), baths:Number($("#apBaths").value||0), area:Number($("#apArea").value||500), featured:$("#apFeatured").checked, luxury:$("#apLuxury").checked, images };
-  let saved=false;
-  if(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_PUBLISHABLE_KEY){
-    const r = await sbInsert("properties", {...payload, code: base?base.code:("HM-"+Math.floor(3000+Math.random()*6000))});
-    if(r.ok) saved=true; else if(r.error){ toast("Could not save to Supabase — check permissions/RLS.","error"); return; }
-  }
-  if(base){ savePropertyObject({...base, ...payload}); saved=true; }
-  else {
-    const custom=store.get(KEYS.custom,[]);
-    const code="HM-"+(2600+custom.length);
-    const prop={ id:"c"+Date.now().toString(36), code, address:payload.locality+", "+payload.city, carpet:Math.round(payload.area*0.82), furnishing:"Semi Furnished", status:"Ready to Move", possession:"Immediate", floor:"—", parking:"1 Covered", verified:true, isNew:true, builder:"Havenmark Direct", listedDaysAgo:0, amenities:["Lift","Security","Parking","Power Backup"], description:"Newly listed by Havenmark administration. Contact our advisor for a complete guided tour, floor plans and document pack.", nearby:[["City Centre", payload.city]], agent:agentFor(0), ...payload };
-    store.set(KEYS.custom,[prop,...custom]); saved=true;
-  }
-  if(saved){
-    const s=$("#apSuccess"); s.textContent="Property saved successfully."; s.classList.add("show");
-    toast("Property saved.","success"); populateFilterOptions(); renderHome(); renderAdmin();
-    setTimeout(()=>closeModal($("#adminPropModal")), 900);
-  }
+  const btn=$("#apSubmitBtn"); if(btn){ btn.disabled=true; }
+  try{
+    const imgUrl=$("#apImage").value.trim();
+    const base = editingId ? (adminPropertyById(editingId) || getProperty(editingId)) : null;
+    const listedImages = $("#apImages").value.split(/[\n,]/).map(s=>s.trim()).filter(Boolean);
+    const images = listedImages.length ? listedImages.slice(0,8)
+      : (imgUrl ? [imgUrl, ...(base?base.images||[]:stockForType($("#apType").value)).filter(x=>x!==imgUrl)].slice(0,5) : (base?base.images:stockForType($("#apType").value)));
+    const localityVal=$("#apLocality").value.trim()||$("#apCity").value.trim();
+    const payload = { title:$("#apTitleInput").value.trim(), price:Number($("#apPrice").value), city:$("#apCity").value.trim(), locality:localityVal,
+      address:$("#apAddress").value.trim()||(localityVal+", "+$("#apCity").value.trim()), type:$("#apType").value, listing:$("#apListing").value,
+      beds:Number($("#apBeds").value||0), baths:Number($("#apBaths").value||0), area:Number($("#apArea").value||500),
+      furnishing:$("#apFurnishing").value, description:$("#apDescription").value.trim(),
+      featured:$("#apFeatured").checked, luxury:$("#apLuxury").checked, images };
+    const statusVal=($("#apStatus")&&$("#apStatus").value)||"published";
+    const finishSaved=async ()=>{
+      const s=$("#apSuccess"); s.textContent="Property saved successfully."; s.classList.add("show");
+      toast("Property saved.","success"); populateFilterOptions();
+      adminData=await loadAdminData(); renderAdminBody(); renderHome();
+      setTimeout(()=>closeModal($("#adminPropModal")), 900);
+    };
+    if(supabaseConfigured()){
+      const sb=await initSupabase();
+      if(!sb){ toast("Secure saving is unavailable right now. Please try again shortly.","error"); return; }
+      if(base&&base._db){
+        const r=await sbUpdate("properties","id",base.id,{...payload,status:statusVal});
+        if(!r.ok){ toast("Could not save to Supabase — check administrator permissions (RLS).","error"); return; }
+      } else {
+        const code=base?base.code:("HM-"+Math.floor(3000+Math.random()*6000));
+        const r=await sbInsert("properties",{...payload,status:statusVal,code});
+        if(!r.ok){ toast("Could not save to Supabase — check administrator permissions (RLS).","error"); return; }
+      }
+      await finishSaved();
+      return;
+    }
+    /* Demo mode (no Supabase keys): local persistence, as before */
+    if(base){ savePropertyObject({...base, ...payload}); }
+    else {
+      const custom=store.get(KEYS.custom,[]);
+      const code="HM-"+(2600+custom.length);
+      const prop={ id:"c"+Date.now().toString(36), code, address:payload.address, carpet:Math.round(payload.area*0.82), furnishing:payload.furnishing||"Semi Furnished", status:"Ready to Move", possession:"Immediate", floor:"—", parking:"1 Covered", verified:true, isNew:true, builder:"Havenmark Direct", listedDaysAgo:0, amenities:["Lift","Security","Parking","Power Backup"], description:payload.description||"Newly listed by Havenmark administration. Contact our advisor for a complete guided tour, floor plans and document pack.", nearby:[["City Centre", payload.city]], agent:agentFor(0), ...payload };
+      store.set(KEYS.custom,[prop,...custom]);
+    }
+    await finishSaved();
+  } finally { if(btn){ btn.disabled=false; } }
 }
+
 
 /* ---------- Hero search / filters wiring ---------- */
 let heroListing = "buy";
@@ -2276,7 +2676,7 @@ function init(){
   $("#hamburger").addEventListener("click", ()=>{
     const m=$("#mobileMenu"); const open=m.classList.toggle("open"); $("#hamburger").setAttribute("aria-expanded", open?"true":"false");
   });
-  bindModals(); bindHero(); bindFilters(); bindListProperty(); bindContact();
+  bindModals(); bindHero(); bindFilters(); bindListProperty(); bindContact(); bindNavScroll();
   renderAuthArea();
   $$("#authTabs [data-authtab]").forEach(b=>b.addEventListener("click", ()=>setAuthTab(b.getAttribute("data-authtab"))));
   $("#authForm").addEventListener("submit", handleAuthSubmit);
@@ -2292,8 +2692,8 @@ function init(){
   /* deep-link check: unknown hash -> home handled in parseHash */
 }
 if(typeof document!=="undefined"){ try{ init(); }catch(err){ console.error("Havenmark init error", err); } }
-if(typeof window!=="undefined"){ window.HAVENMARK = { getAllProperties, applyFilters, defaultState, formatINR, getProperty, BASE_PROPERTIES, CONFIG, hmStoredCoords, hmAddressQuery, hmPopupHTML, initPropertyMap }; }
-if(typeof module!=="undefined" && module.exports){ module.exports = { BASE_PROPERTIES, applyFilters, defaultState, formatINR, getAllProperties, hmStoredCoords, hmAddressQuery, hmPopupHTML }; }
+if(typeof window!=="undefined"){ window.HAVENMARK = { getAllProperties, applyFilters, defaultState, formatINR, getProperty, BASE_PROPERTIES, CONFIG, hmStoredCoords, hmAddressQuery, hmPopupHTML, initPropertyMap, supabaseConfigured, normalizeDbProperty, normalizeDbSubmission, normalizeDbEnquiry, normalizeDbAppointment, normalizeDbProfile, adminStatusLabel }; }
+if(typeof module!=="undefined" && module.exports){ module.exports = { BASE_PROPERTIES, applyFilters, defaultState, formatINR, getAllProperties, hmStoredCoords, hmAddressQuery, hmPopupHTML, supabaseConfigured, normalizeDbProperty, normalizeDbSubmission, normalizeDbEnquiry, normalizeDbAppointment, normalizeDbProfile, adminStatusLabel }; }
 
 </script>
 </body>

@@ -88,6 +88,7 @@ create table if not exists public.inquiries (
   preferred_date date,
   preferred_time text,
   type text not null default 'enquiry',
+  status text not null default 'new' check (status in ('new','in_progress','resolved')),
   created_at timestamptz not null default now()
 );
 
@@ -103,6 +104,7 @@ create table if not exists public.appointments (
   preferred_date date,
   preferred_time text,
   type text not null default 'appointment',
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
   created_at timestamptz not null default now()
 );
 
@@ -122,6 +124,10 @@ create table if not exists public.property_submissions (
   bedrooms int,
   bathrooms int,
   description text,
+  images text[] not null default '{}',
+  furnishing text,
+  amenities text[] not null default '{}',
+  possession_status text,
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
   created_at timestamptz not null default now()
 );
@@ -171,6 +177,34 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- ---------- Prevent role self-escalation (users must not grant themselves admin) ----------
+create or replace function public.prevent_role_self_escalation()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+declare
+  privileged boolean := public.is_admin()
+    or current_user::text in ('postgres', 'service_role', 'supabase_admin');
+begin
+  if tg_op = 'INSERT' then
+    if new.role = 'admin' and not privileged then
+      new.role := 'user';
+    end if;
+  elsif tg_op = 'UPDATE' then
+    if new.role is distinct from old.role and not privileged then
+      new.role := old.role;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_prevent_role_self_escalation on public.profiles;
+create trigger trg_prevent_role_self_escalation
+  before insert or update of role on public.profiles
+  for each row execute function public.prevent_role_self_escalation();
+
 -- ---------- Row Level Security ----------
 alter table public.profiles enable row level security;
 alter table public.properties enable row level security;
@@ -187,6 +221,8 @@ create policy "profiles_update_own" on public.profiles
   for update using (auth.uid() = id) with check (auth.uid() = id);
 create policy "profiles_insert_own" on public.profiles
   for insert with check (auth.uid() = id);
+create policy "profiles_update_admin" on public.profiles
+  for update using (public.is_admin()) with check (public.is_admin());
 
 -- properties: anyone reads published; only admins write
 create policy "properties_select_published" on public.properties
@@ -218,10 +254,14 @@ create policy "inquiries_insert_any" on public.inquiries
   for insert with check (true);
 create policy "inquiries_select_admin" on public.inquiries
   for select using (public.is_admin());
+create policy "inquiries_update_admin" on public.inquiries
+  for update using (public.is_admin()) with check (public.is_admin());
 create policy "appointments_insert_any" on public.appointments
   for insert with check (true);
 create policy "appointments_select_admin" on public.appointments
   for select using (public.is_admin());
+create policy "appointments_update_admin" on public.appointments
+  for update using (public.is_admin()) with check (public.is_admin());
 
 -- property_submissions: visitors may create (pending); only admins read/decide
 create policy "submissions_insert_any" on public.property_submissions
